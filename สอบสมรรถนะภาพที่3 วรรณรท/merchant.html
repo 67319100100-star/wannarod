@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodFlow - ระบบจัดการร้านค้า</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Prompt', sans-serif; background-color: #f4f5f7; }
+        :root { --primary: #FF5722; --dark: #2d3436; }
+        
+        /* Navbar ร้านค้า */
+        .navbar { background-color: var(--dark); padding: 15px 0; }
+        .navbar-brand { color: #fff !important; font-weight: 700; font-size: 1.5rem; }
+        .shop-profile { display: flex; align-items: center; gap: 10px; color: #fff; background: rgba(255,255,255,0.1); padding: 5px 15px; border-radius: 30px; }
+        
+        /* Menu Tabs */
+        .nav-pills .nav-link { color: var(--dark); font-weight: 600; border-radius: 12px; padding: 12px 20px; margin-bottom: 10px; transition: 0.3s; }
+        .nav-pills .nav-link:hover { background-color: #e2e6ea; }
+        .nav-pills .nav-link.active { background-color: var(--primary); color: #fff; box-shadow: 0 4px 10px rgba(255,87,34,0.3); }
+        .nav-icon { width: 30px; text-align: center; }
+
+        /* Cards & Content */
+        .content-card { background: #fff; border-radius: 16px; border: none; box-shadow: 0 2px 15px rgba(0,0,0,0.04); padding: 25px; }
+        .stat-card { background: linear-gradient(135deg, #fff 0%, #fcfcfc 100%); border-left: 5px solid var(--primary); border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        
+        /* Order Items */
+        .order-box { border: 1px solid #eee; border-radius: 12px; padding: 15px; margin-bottom: 15px; transition: 0.3s; }
+        .order-box:hover { border-color: var(--primary); box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        
+        /* Table */
+        .table th { font-weight: 600; color: var(--dark); border-bottom: 2px solid #eee; }
+        .table td { vertical-align: middle; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#"><i class="fas fa-store text-warning"></i> FoodFlow <span class="fs-6 fw-normal text-light opacity-75">| ระบบร้านค้า</span></a>
+            <div class="dropdown">
+                <div class="shop-profile cursor-pointer" data-bs-toggle="dropdown" style="cursor: pointer;">
+                    <i class="fas fa-user-circle fs-4"></i>
+                    <span class="d-none d-sm-inline">ร้านเจ๊หน่อย ตามสั่ง</span>
+                </div>
+                <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2" style="border-radius: 12px;">
+                    <li><a class="dropdown-item py-2 text-danger fw-bold" href="index.html"><i class="fas fa-sign-out-alt"></i> ออกจากระบบ</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4 mb-5">
+        <div class="row">
+            <div class="col-lg-3 col-md-4 mb-4">
+                <div class="content-card p-3 sticky-top" style="top: 90px;">
+                    <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+                        <button class="nav-link active text-start" data-bs-toggle="pill" data-bs-target="#tab-orders">
+                            <i class="fas fa-concierge-bell nav-icon"></i> ออเดอร์ปัจจุบัน
+                        </button>
+                        <button class="nav-link text-start" data-bs-toggle="pill" data-bs-target="#tab-menu">
+                            <i class="fas fa-book-open nav-icon"></i> จัดการเมนู
+                        </button>
+                        <button class="nav-link text-start" data-bs-toggle="pill" data-bs-target="#tab-sales">
+                            <i class="fas fa-chart-line nav-icon"></i> รายงานยอดขาย
+                        </button>
+                        <hr class="my-2 text-muted">
+                        <button class="nav-link text-start" data-bs-toggle="pill" data-bs-target="#tab-contact">
+                            <i class="fas fa-headset nav-icon"></i> ติดต่อระบบ (Support)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-9 col-md-8">
+                <div class="tab-content" id="v-pills-tabContent">
+                    
+                    <div class="tab-pane fade show active" id="tab-orders">
+                        <h4 class="fw-bold mb-4">ออเดอร์ใหม่ที่ต้องเตรียม</h4>
+                        
+                        <div class="order-box position-relative" id="order-1">
+                            <span class="position-absolute top-0 end-0 badge bg-danger fs-6 m-3">รอดำเนินการ</span>
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <h5 class="fw-bold m-0 text-primary">#ORD-0012</h5>
+                                    <small class="text-muted"><i class="far fa-clock"></i> วันนี้, 12:30 น. | ลูกค้า: คุณวรรณรท</small>
+                                </div>
+                            </div>
+                            <ul class="list-unstyled mb-3">
+                                <li class="mb-1"><i class="fas fa-utensils text-muted me-2"></i> ข้าวกะเพราหมูสับไข่ดาว <span class="fw-bold text-dark">x 2</span></li>
+                                <li class="text-danger small ms-4">** หมายเหตุ: กะเพราขอไม่เผ็ด 1 กล่อง</li>
+                            </ul>
+                            <div class="d-flex justify-content-between align-items-center bg-light p-3 rounded-3">
+                                <h5 class="fw-bold m-0">ยอดรวม: ฿ 280</h5>
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-outline-danger fw-bold rounded-pill px-4" onclick="cancelOrder('order-1')">ปฏิเสธ</button>
+                                    <button class="btn btn-success fw-bold rounded-pill px-4" onclick="acceptOrder('order-1')">รับออเดอร์</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="order-box position-relative" id="order-2">
+                            <span class="position-absolute top-0 end-0 badge bg-warning text-dark fs-6 m-3">กำลังเตรียมอาหาร</span>
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <h5 class="fw-bold m-0 text-primary">#ORD-0011</h5>
+                                    <small class="text-muted"><i class="far fa-clock"></i> วันนี้, 12:15 น. | ลูกค้า: คุณบอย</small>
+                                </div>
+                            </div>
+                            <ul class="list-unstyled mb-3">
+                                <li class="mb-1"><i class="fas fa-utensils text-muted me-2"></i> ข้าวมันไก่ต้ม <span class="fw-bold text-dark">x 1</span></li>
+                            </ul>
+                            <div class="d-flex justify-content-between align-items-center bg-light p-3 rounded-3">
+                                <h5 class="fw-bold m-0">ยอดรวม: ฿ 50</h5>
+                                <button class="btn btn-primary fw-bold rounded-pill px-4" onclick="readyOrder('order-2')"><i class="fas fa-motorcycle"></i> อาหารพร้อมส่ง (เรียกไรเดอร์)</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="tab-menu">
+                        <div class="content-card">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <h4 class="fw-bold m-0">จัดการเมนูอาหาร</h4>
+                                <button class="btn btn-primary fw-bold rounded-pill px-4"><i class="fas fa-plus"></i> เพิ่มเมนูใหม่</button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>รูปภาพ</th>
+                                            <th>ชื่อเมนู</th>
+                                            <th>หมวดหมู่</th>
+                                            <th>ราคา</th>
+                                            <th>สถานะ</th>
+                                            <th>จัดการ</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><img src="https://images.unsplash.com/photo-1564834724105-918b73d1b9e0?auto=format&fit=crop&w=150&q=80" style="width: 50px; height: 50px; object-fit: cover; border-radius: 8px;"></td>
+                                            <td class="fw-bold">ข้าวกะเพราหมูสับไข่ดาว</td>
+                                            <td>อาหารไทย</td>
+                                            <td>฿ 65</td>
+                                            <td><span class="badge bg-success">พร้อมขาย</span></td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-primary"><i class="fas fa-edit"></i></button>
+                                                <button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="tab-sales">
+                        <h4 class="fw-bold mb-4">รายงานยอดขาย</h4>
+                        <div class="row g-4 mb-4">
+                            <div class="col-md-6">
+                                <div class="stat-card">
+                                    <div class="text-muted fw-bold mb-1">ยอดขายวันนี้</div>
+                                    <h2 class="fw-bold text-dark m-0">฿ 2,450.00</h2>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="stat-card" style="border-left-color: #2ecc71;">
+                                    <div class="text-muted fw-bold mb-1">จำนวนออเดอร์สำเร็จ</div>
+                                    <h2 class="fw-bold text-dark m-0">18 ออเดอร์</h2>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="content-card">
+                            <h5 class="fw-bold mb-3">รายการขายล่าสุด</h5>
+                            <table class="table">
+                                <tbody>
+                                    <tr>
+                                        <td>#ORD-0010</td>
+                                        <td>12:00 น.</td>
+                                        <td>เงินสด</td>
+                                        <td class="text-end fw-bold text-success">+ ฿ 120</td>
+                                    </tr>
+                                    <tr>
+                                        <td>#ORD-0009</td>
+                                        <td>11:45 น.</td>
+                                        <td>สแกน QR</td>
+                                        <td class="text-end fw-bold text-success">+ ฿ 350</td>
+                                    </tr>
+                                    <tr>
+                                        <td>#ORD-0008</td>
+                                        <td>11:20 น.</td>
+                                        <td>สแกน QR</td>
+                                        <td class="text-end fw-bold text-success">+ ฿ 65</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="tab-contact">
+                        <div class="content-card text-center py-5">
+                            <div class="bg-light rounded-circle d-flex justify-content-center align-items-center mx-auto mb-4" style="width: 80px; height: 80px;">
+                                <i class="fas fa-headset text-primary fs-1"></i>
+                            </div>
+                            <h4 class="fw-bold">ศูนย์ช่วยเหลือร้านค้า</h4>
+                            <p class="text-muted mb-4">มีปัญหาการใช้งาน, แจ้งยกเลิกออเดอร์ หรือต้องการสอบถามข้อมูลเพิ่มเติม</p>
+                            <div class="d-flex justify-content-center gap-3">
+                                <button class="btn btn-outline-primary fw-bold px-4 rounded-pill"><i class="fab fa-line text-success"></i> Line: @FoodFlowMerchant</button>
+                                <button class="btn btn-primary fw-bold px-4 rounded-pill text-white"><i class="fas fa-phone-alt"></i> โทร: 02-XXX-XXXX</button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // จำลองการกดรับออเดอร์
+        function acceptOrder(orderId) {
+            Swal.fire({
+                title: 'ยืนยันรับออเดอร์?',
+                text: "ระบบจะแจ้งเตือนลูกค้าและเริ่มค้นหาไรเดอร์",
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#2ecc71',
+                confirmButtonText: 'รับออเดอร์',
+                cancelButtonText: 'ยกเลิก'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    Swal.fire('รับออเดอร์แล้ว!', 'กรุณาเริ่มเตรียมอาหารได้เลยครับ', 'success');
+                    // เปลี่ยนสถานะในการแสดงผล (จำลอง)
+                    document.getElementById(orderId).innerHTML = `
+                        <div class="text-center py-4 text-success">
+                            <i class="fas fa-check-circle fs-1 mb-2"></i>
+                            <h5 class="fw-bold">ออเดอร์ถูกย้ายไปที่กำลังเตรียมอาหารแล้ว</h5>
+                        </div>
+                    `;
+                    setTimeout(() => document.getElementById(orderId).style.display = 'none', 2000);
+                }
+            })
+        }
+
+        // จำลองการกดปฏิเสธออเดอร์
+        function cancelOrder(orderId) {
+            Swal.fire({
+                title: 'ยกเลิกออเดอร์นี้?',
+                text: "คุณต้องระบุเหตุผลในการยกเลิกให้ลูกค้าทราบ",
+                input: 'text',
+                inputPlaceholder: 'เช่น วัตถุดิบหมด, ร้านกำลังจะปิด...',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                confirmButtonText: 'ยืนยันยกเลิก',
+                cancelButtonText: 'ปิด'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    Swal.fire('ยกเลิกสำเร็จ', 'ระบบได้แจ้งเตือนลูกค้าแล้ว', 'info');
+                    document.getElementById(orderId).style.display = 'none';
+                }
+            })
+        }
+
+        // จำลองการกดอาหารพร้อมส่ง
+        function readyOrder(orderId) {
+            Swal.fire({
+                title: 'อาหารพร้อมส่ง?',
+                text: "ระบบจะเรียกไรเดอร์เข้ามารับอาหารทันที",
+                icon: 'info',
+                showCancelButton: true,
+                confirmButtonColor: '#3498db',
+                confirmButtonText: 'เรียกไรเดอร์',
+                cancelButtonText: 'ยกเลิก'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    Swal.fire('กำลังเรียกไรเดอร์!', 'กรุณารอไรเดอร์เข้ารับอาหาร', 'success');
+                    document.getElementById(orderId).style.display = 'none';
+                }
+            })
+        }
+    </script>
+</body>
+</html>
